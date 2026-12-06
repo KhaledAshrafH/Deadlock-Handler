@@ -1,117 +1,124 @@
+<div align="center">
+
+<img src="assets/cover.png" alt="Deadlock Handler cover" width="100%" />
+
 # Deadlock Handler
 
-This repository contains a C++ implementation of the Banker's algorithm, which is used to avoid deadlock in a system. The program allows processes to request and release resources, and the banker will grant a request only if it leaves the system in a safe state. If a request would lead to an unsafe state, it will be denied. The program also includes a test program to validate the code, which takes the initial number of available resources, the maximum need, and the actually allocated resources for each process.
+**The Banker's algorithm safety check in C++: read the Allocation, Maximum and Available matrices, compute Need, and decide whether every process can still finish without a deadlock.**
 
-The main features of the project are:
-- It uses four data structures to keep track of the resources: available, maximum, allocation, and need.
-- It reads the initial values of these data structures from text files.
-- It calculates the need matrix and the new available vector based on the input values.
-- It checks if the system is in a safe state using a safety algorithm.
-- It allows the user to enter requests and releases of resources by processes and updates the data structures accordingly.
-- It handles deadlock situations by applying a recovery algorithm that chooses a victim process and forces it to release resources until the system reaches a safe state.
+<p>
+  <img src="https://img.shields.io/badge/C%2B%2B-00599C?style=for-the-badge&logo=cplusplus&logoColor=white" alt="C++" />
+  <img src="https://img.shields.io/badge/CMake-064F8C?style=for-the-badge&logo=cmake&logoColor=white" alt="CMake" />
+</p>
 
-## How to run the project
+<a href="https://khaledashraf.vercel.app/en/projects/deadlock-handler"><b>Portfolio</b></a> &nbsp;•&nbsp; <a href="https://github.com/KhaledAshrafH/Deadlock-Handler/issues"><b>Report an Issue</b></a>
 
-To run the project, you need to have a C++ compiler installed on your system. You can use any IDE or command-line tool to compile and run the project. The main file of the project is `main.cpp`, which includes the header file `Banker.h` that contains the class definition and declaration of the Banker class. The Banker class has methods for reading input from files, calculating need matrix, checking safe state, handling requests and releases, and displaying data structures.
+</div>
 
-The input files are located in the `files` folder and have the following names and formats:
+---
 
-- `allocate.txt`: This file contains the allocation matrix, which shows the amount of each resource currently allocated to each process. Each row represents a process and each column represents a resource. The values are separated by spaces. For example:
+## 📖 About
 
-  ```
-  0 1 0
-  2 0 0
-  3 0 2
-  2 1 1
-  0 0 2
-  ```
+**Deadlock Handler** implements the **safety check of the Banker's algorithm**, the classic way an operating system *avoids* deadlock. Given how many resources each process **holds**, the **most** it may ever ask for, and what is **free** right now, it works out what each process still **needs**. It then decides whether there is an order in which every process can finish. If there is, the state is **safe**.
 
-This means that there are five processes (P0, P1, P2, P3, P4) and three resources (R1, R2, R3) in the system. Process P0 has one unit of R2 allocated, process P1 has two units of R1 allocated, and so on.
+It was written for Assignment 1 of the *Advanced Operating Systems* course (2021–2022) at FCAI, Cairo University. The brief is [`CS342-A1-DeadLock(1).pdf`](CS342-A1-DeadLock%281%29.pdf).
 
-- `max.txt`: This file contains the maximum matrix, which shows the maximum demand of each resource by each process. The format is similar to `allocate.txt`. For example:
+| | |
+|---|---|
+| 📥 **Input** | Number of processes *n* and resource types *m*, then Allocation (*n × m*), Maximum (*n × m*) and Available (*m*), all from standard input |
+| 🧮 **Computes** | Need = Maximum − Allocation, printed as a matrix |
+| ✅ **Decides** | `Safe State` or `Not Safe State` |
+| 📂 **Sample data** | `files/allocate.txt`, `files/max.txt`, `files/available.txt` (5 processes, 3 resources) |
 
-  ```
-  50 5 3
-  3 2 2
-  9 0 2
-  2 2 2
-  4 3 3
-  ```
+## 🔄 How It Works
 
-This means that process P0 can request up to 50 units of R1, five units of R2, and three units of R3 in total. Process P1 can request up to three units of each resource in total, and so on.
-
-- `available.txt`: This file contains the available vector, which shows the number of available units of each resource in the system. The values are separated by spaces. For example:
-
-  ```
-  3 3 2
-  ```
-
-This means that there are three units of R1, three units of R2, and two units of R3 available in the system.
-
-To run the project, you need to make sure that these files are in the same folder as `main.cpp` and `Banker.h`. You can also modify these files to change the input values for testing purposes.
-
-After compiling and running the project, you will see an output screen that shows the initial state of the system and asks you to enter a command. You can enter one of the following commands:
-
-- `RQ <process#> <r1> <r2> <r3>`: This means that a process requests resources. You need to specify the process number (starting from zero) and the number of units of each resource requested (separated by spaces). For example:
-
-  ```
-  RQ 0 1 0 0
-  ```
-
-This means that process P0 requests one unit of R1 and no units of R2 and R3. The program will add this request to the need matrix for P0 and check if granting this request will leave the system in a safe state. If yes, then the program will update the allocation matrix and the available vector accordingly and display them on the screen. If no, then the program will deny this request and display a message saying that it is unsafe.
-
-- `RL <process#> <r1> <r2> <r3>`: This means that a process releases resources. You need to specify the process number (starting from zero) and the number of units of each resource released (separated by spaces). For example:
-
-  ```
-  RL 1 2 0 0
-  ```
-
-This means that process P1 releases two units of R1 and no units of R2 and R3. The program will check if the release resources are less than or equal to the allocated resources for P1 and if so, then the program will subtract this release from the allocation matrix and the need matrix for P1 and update the available vector accordingly and display them on the screen. If not, then the program will display a message saying that the release is invalid.
-
-- `Recover`: This means that the program will try to recover from a deadlock situation. The program will apply a recovery algorithm that chooses a victim process based on some criteria (such as priority, how much longer to complete, resources used, resources needed, etc.) and forces it to release all its allocated resources. The program will then check if the system is in a safe state after this release. If yes, then the program will display the updated data structures on the screen. If no, then the program will choose another victim process and repeat the same procedure until the system reaches a safe state or there are no more processes left. The program will also display the chosen victim processes and the reasons for choosing them on the screen.
-
-- `Quit`: This means that you want to exit the program. The program will close the application and terminate.
-
-## Example output
-
-Here is an example output of running the project with the given input files:
-
+```mermaid
+flowchart TB
+    A[Read n, m<br/>Allocation · Maximum · Available] --> B[Need = Maximum − Allocation]
+    B --> C[Work = Available<br/>Finish = false for all]
+    C --> D{Next unfinished process P<br/>with Need ≤ Work?}
+    D -- yes --> E[Work += Allocation of P<br/>Finish P = true]
+    E --> D
+    D -- none left --> F{All finished?}
+    F -- yes --> G[Safe State]
+    F -- no --> H[Not Safe State]
 ```
-Enter Number of Processes : 5
-Enter Number of Resources : 3
-Available Vector
-3 3 2
-Allocation Matrix
-0 1 0
-2 0 0
-3 0 2
-2 1 1
-0 0 2
-Maximum Matrix
-50 5 3
-3 2 2
-9 0 2
-2 2 2
-4 3 3
-Need Matrix
-50 4 3
+
+**Worked example** (the textbook case: 5 processes, resources A B C, Available = `3 3 2`):
+
+| Process | Allocation | Maximum | Need |
+|:-:|:-:|:-:|:-:|
+| P0 | 0 1 0 | 7 5 3 | 7 4 3 |
+| P1 | 2 0 0 | 3 2 2 | 1 2 2 |
+| P2 | 3 0 2 | 9 0 2 | 6 0 0 |
+| P3 | 2 1 1 | 2 2 2 | 0 1 1 |
+| P4 | 0 0 2 | 4 3 3 | 4 3 1 |
+
+Scanning in order, the loop finishes **P1** (Work → 5 3 2), **P3** (→ 7 4 3), **P4** (→ 7 4 5), **P0** (→ 7 5 5) and **P2** (→ 10 5 7), so the state is **safe**:
+
+```text
+Enter Number of Processes : Enter Number of Resources : Enter Matrix Allocated:
+Enter Matrix Maximum:
+Enter Matrix Available:
+7 4 3
 1 2 2
 6 0 0
 0 1 1
 4 3 1
-
 Safe Staaaaaaaaaaaaaaaaaaaaaaaaaaaaate
 ```
 
-## Contributing
+> [!NOTE]
+> **The committed sample is not the textbook case.** The first row of [`files/max.txt`](files/max.txt) is `50 5 3` instead of `7 5 3`, so P0 needs 50 units of A. No order can satisfy it, and the program prints **Not Safe State**. Change it to `7 5 3` to get the safe result above.
 
-Contributions to this project are welcome. If you find any issues or have suggestions for improvements, please open an issue or submit a pull request on the GitHub repository.
+## 🛠️ Tech Stack
 
-## Acknowledgment
+| Area | Technologies |
+|---|---|
+| **Language** | C++14 (standard library only) |
+| **Build** | CMake 3.19+, or a single `g++` command |
+| **Concepts** | Banker's algorithm (safety check), Deadlock avoidance, Need = Maximum − Allocation, Dynamically allocated 2-D arrays |
 
-The project is inspired by the concepts of disk scheduling algorithms in advanced operating systems course in my faculty.
+## 📁 Project Structure
 
+```text
+Deadlock-Handler
+├── main.cpp                   # reads n and m, runs the check, prints the verdict
+├── Banker.h                   # Banker class: Read, calcNeed, displayNeed, CheckSafeState
+├── CMakeLists.txt             # builds an executable named "1"
+├── files/
+│   ├── allocate.txt           # 5 × 3 Allocation matrix
+│   ├── max.txt                # 5 × 3 Maximum matrix (first row 50 5 3)
+│   └── available.txt          # Available vector: 3 3 2
+└── CS342-A1-DeadLock(1).pdf   # assignment brief
+```
 
-## License
+## 🚀 Getting Started
 
-This program is licensed under the [MIT License](LICENSE.md).
+**Prerequisites:** a C++14 compiler (and CMake 3.19+ if you use it).
+
+```bash
+git clone https://github.com/KhaledAshrafH/Deadlock-Handler.git
+cd Deadlock-Handler
+g++ -std=c++14 -o banker main.cpp
+```
+
+Type the values when asked, or feed the sample files:
+
+```bash
+(echo 5; echo 3; cat files/allocate.txt; echo; cat files/max.txt; echo; cat files/available.txt; echo) | ./banker
+```
+
+With CMake: `cmake -S . -B build && cmake --build build`, then run `./build/1`.
+
+## 📄 License
+
+Distributed under the **MIT License**. See [`LICENSE.md`](LICENSE.md) for details.
+
+---
+
+<div align="center">
+  <sub>Built by <a href="https://github.com/KhaledAshrafH">Khaled Ashraf</a> &nbsp;·&nbsp; <a href="https://khaledashraf.vercel.app/en">Portfolio</a> &nbsp;·&nbsp; <a href="https://linkedin.com/in/5aleda4rf">LinkedIn</a></sub>
+  <br />
+  <sub>If you find this project useful, consider giving it a ⭐</sub>
+</div>
