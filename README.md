@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/cover.png" alt="Deadlock Handler cover" width="100%" />
+<img src="assets/Deadlock-Handler-cover-rounded.png" alt="Deadlock Handler cover" width="100%" />
 
 # Deadlock Handler
 
